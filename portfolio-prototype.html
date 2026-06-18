@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZINE Portfolio Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@500;600;700;800&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #D92B2B;
+  --red-soft: #E08585;
+  --blue: #3847B4;
+  --yellow: #F0C96A;
+  --orange: #F0A04B;
+  --purple: #B9B3D8;
+  --paper: #F7F3EB;
+  --ink: #2B2420;
+  --ink-soft: #57493d;
+}
+
+.title-pop {
+  font-family: 'Baloo 2', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ink);
+  color: var(--ink);
+  font-family: 'Zen Maru Gothic', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.eng {
+  font-family: 'Fredoka', sans-serif;
+}
+
+/* 紙の質感: ノイズ + 微妙なグラデのムラ */
+.paper-bg {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(217,43,43,0.04) 0%, transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(56,71,180,0.04) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.page {
+  max-width: 420px;
+  margin: 0 auto;
+  position: relative;
+  background: transparent;
+}
+
+/* ===== セクション共通 ===== */
+.section {
+  position: relative;
+  min-height: 100vh;
+  padding: 64px 24px 48px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ===== 装飾図形 ===== */
+.shape {
+  position: absolute;
+  border: 3px solid var(--ink);
+  opacity: 0.9;
+}
+.shape.circle { border-radius: 50%; }
+.shape.square { border-radius: 4px; }
+.shape.tri {
+  width: 0; height: 0;
+  border: none !important;
+  border-left: 22px solid transparent !important;
+  border-right: 22px solid transparent !important;
+  border-bottom: 38px solid var(--ink) !important;
+}
+
+/* ===== HEADER ===== */
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  background: rgba(247,243,235,0.86);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(43,36,32,0.08);
+}
+.header-inner {
+  width: 100%;
+  max-width: 420px;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--red);
+  line-height: 1.2;
+}
+.menu-dot {
+  width: 42px; height: 42px;
+  background: var(--blue);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--paper);
+}
+
+/* ===== TOP ===== */
+#top {
+  background: var(--paper);
+}
+.top-logo-text {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--red);
+  letter-spacing: 0.5px;
+}
+.gingham-block {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--red) 0 14%, transparent 14% 28%, var(--red-soft) 28% 42%, transparent 42% 56%),
+    repeating-linear-gradient(90deg, var(--red) 0 14%, transparent 14% 28%, var(--red-soft) 28% 42%, transparent 42% 56%);
+  background-blend-mode: multiply;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 28px 0 24px;
+}
+.hero-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: clamp(52px, 16vw, 70px);
+  line-height: 1;
+  letter-spacing: 0.5px;
+  color: var(--paper);
+  -webkit-text-stroke: 7px var(--orange);
+  paint-order: stroke fill;
+  text-align: center;
+  transform: rotate(-3deg);
+  text-shadow: 4px 5px 0 rgba(43,36,32,0.18);
+}
+.hero-sub {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--red);
+  margin-top: 4px;
+  text-align: left;
+}
+.scroll-cue {
+  position: absolute;
+  bottom: 28px;
+  left: 24px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--orange);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.scroll-cue .arrow {
+  display: inline-block;
+  animation: bob 1.6s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* ===== INTRO ===== */
+#intro {
+  background: var(--paper);
+  border-top: 3px solid var(--ink);
+  overflow: visible;
+}
+.bubble {
+  position: relative;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  padding: 22px 20px;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.6;
+  transform: rotate(-1deg);
+  margin-bottom: 36px;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -15px;
+  left: 36px;
+  width: 22px;
+  height: 22px;
+  background: var(--paper);
+  border-right: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  transform: rotate(45deg);
+  z-index: 3;
+}
+.intro-body {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--ink-soft);
+  font-weight: 500;
+  padding-left: 4px;
+}
+.intro-tag {
+  display: inline-block;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 3px 10px;
+  border-radius: 4px;
+  margin: 14px 2px 0;
+  transform: rotate(-2deg);
+}
+
+/* ===== WORKS ===== */
+.works-gingham-bg {
+  position: relative;
+  padding: 56px 20px 64px;
+  background-color: var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--red) 0 12%, transparent 12% 24%, var(--red-soft) 24% 36%, transparent 36% 48%),
+    repeating-linear-gradient(90deg, var(--red) 0 12%, transparent 12% 24%, var(--red-soft) 24% 36%, transparent 36% 48%);
+  background-blend-mode: multiply;
+  display: flex;
+  justify-content: center;
+}
+.works-arch {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  background: var(--paper);
+  border-radius: 170px 170px 18px 18px;
+  padding: 52px 24px 44px;
+  box-shadow: 0 10px 0 rgba(43,36,32,0.08);
+}
+.works-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 30px;
+  color: var(--blue);
+  text-align: center;
+  margin-bottom: 36px;
+}
+.works-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px 18px;
+}
+.work-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.25s ease;
+}
+.work-item:nth-child(1) { transform: rotate(-2deg); }
+.work-item:nth-child(2) { transform: rotate(1.5deg); }
+.work-item:nth-child(3) { transform: rotate(1deg); }
+.work-item:nth-child(4) { transform: rotate(-1.5deg); }
+.work-item:active { transform: scale(1.03); }
+.work-icon-wrap {
+  width: 98px;
+  height: 98px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.char-shape { width: 100%; height: 100%; }
+.img-circle {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 3px solid var(--orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--orange);
+  background: var(--paper);
+}
+.work-item-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--red);
+  line-height: 1.25;
+}
+.work-item-title-ja {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--red);
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* ===== PROFILE ===== */
+#profile {}
+.profile-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--blue);
+  text-align: center;
+  margin-bottom: 28px;
+}
+.profile-photo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.profile-photo {
+  width: 168px;
+  height: 168px;
+  background: var(--orange);
+  border: 2px solid var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Baloo 2', sans-serif;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 15px;
+}
+.profile-name {
+  text-align: center;
+  font-family: 'Baloo 2', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 24px;
+  color: var(--red);
+  margin-bottom: 18px;
+}
+.profile-meta {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--red);
+  line-height: 2;
+  margin-bottom: 22px;
+}
+.profile-meta .meta-label {
+  font-weight: 700;
+}
+.career-btn-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+.career-btn {
+  display: inline-block;
+  background: var(--blue);
+  color: var(--paper);
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 9px 32px;
+  border-radius: 22px;
+}
+.career-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--red);
+  line-height: 2;
+}
+.career-list li {
+  display: flex;
+  gap: 10px;
+}
+.career-year {
+  flex-shrink: 0;
+  width: 38px;
+}
+
+/* ===== CONTACT ===== */
+#contact {
+  background: var(--ink);
+  border-top: 3px solid var(--ink);
+  padding-bottom: 80px;
+}
+.contact-heading {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 30px;
+  color: var(--blue);
+  text-align: center;
+  margin-bottom: 28px;
+}
+.field {
+  margin-bottom: 18px;
+}
+.field label {
+  display: block;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 13px;
+  color: var(--red);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.field input, .field textarea, .field select {
+  width: 100%;
+  background: #fff;
+  border: 2px solid var(--red);
+  border-radius: 4px;
+  padding: 12px 14px;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 500;
+  outline: none;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--blue);
+}
+.field textarea { resize: vertical; min-height: 90px; }
+.submit-btn {
+  width: 100%;
+  background: var(--blue);
+  color: var(--paper);
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 15px;
+  border: none;
+  border-radius: 24px;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+footer {
+  text-align: center;
+  padding: 28px 0;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* fade/slide-up 用 */
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">HITOMI TOKUZAWA Portfolio</div>
+    <div class="menu-dot">≡</div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ===== TOP ===== -->
+  <section id="top" class="section paper-bg" style="padding-top:90px; justify-content:flex-start; padding-bottom:120px;">
+    <div class="gingham-block">
+      <h1 class="hero-title">POPPINS</h1>
+    </div>
+    <p class="hero-sub">Design with story</p>
+
+    <div class="scroll-cue eng"><span class="arrow">↓</span>&nbsp;SCROLLDOWN</div>
+  </section>
+
+  <!-- ===== INTRO (簡易版) ===== -->
+  <section id="intro" class="paper-bg" style="padding:40px 24px 36px; min-height:auto; position:relative; overflow:visible;">
+    <div class="shape circle" style="width:26px;height:26px;top:8px;right:28px;background:var(--red);"></div>
+    <div class="fade-in bubble" style="font-size:16px; padding:18px 18px; margin-bottom:18px;">
+      グラフィックデザインから動画制作まで、ジャンルを越えて手を動かすクリエイターです。
+    </div>
+    <div class="fade-in">
+      <span class="intro-tag eng">GRAPHIC</span>
+      <span class="intro-tag eng">GOODS</span>
+      <span class="intro-tag eng">VIDEO</span>
+      <span class="intro-tag eng">DIRECTION</span>
+    </div>
+  </section>
+
+  <!-- ===== WORKS ===== -->
+  <section id="works-section" class="works-gingham-bg">
+    <div class="works-arch">
+      <div class="works-title eng fade-in">WORKS</div>
+
+      <div class="works-grid">
+        <a class="work-item fade-in" href="#" data-color="red">
+          <div class="work-icon-wrap">
+            <svg viewBox="0 0 140 140" class="char-shape">
+              <circle cx="70" cy="78" r="52" fill="var(--blue)"/>
+              <circle cx="52" cy="62" r="9" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+              <circle cx="78" cy="58" r="9" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+              <circle cx="53" cy="63" r="3.4" fill="var(--ink)"/>
+              <circle cx="79" cy="59" r="3.4" fill="var(--ink)"/>
+              <path d="M50 88 Q70 102 88 84" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="work-item-title eng">Graphic Design</div>
+          <div class="work-item-title-ja">グラフィックデザイン</div>
+        </a>
+
+        <a class="work-item fade-in" href="#" data-color="orange">
+          <div class="work-icon-wrap">
+            <div class="img-circle">image</div>
+          </div>
+          <div class="work-item-title eng">Goods Production</div>
+          <div class="work-item-title-ja">グッズ制作</div>
+        </a>
+
+        <a class="work-item fade-in" href="#" data-color="blue">
+          <div class="work-icon-wrap">
+            <div class="img-circle">image</div>
+          </div>
+          <div class="work-item-title eng">Video Production</div>
+          <div class="work-item-title-ja">動画制作</div>
+        </a>
+
+        <a class="work-item fade-in" href="#" data-color="purple">
+          <div class="work-icon-wrap">
+            <div class="img-circle">image</div>
+          </div>
+          <div class="work-item-title eng">Creative Direction</div>
+          <div class="work-item-title-ja">企画・コンセプト設計</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===== PROFILE ===== -->
+  <section id="profile" class="section" style="background:var(--orange); justify-content:flex-start; padding-top:64px;">
+    <div class="profile-title eng fade-in">PROFILE</div>
+
+    <div class="profile-photo-wrap fade-in">
+      <div class="profile-photo eng">image</div>
+    </div>
+    <div class="profile-name eng fade-in">HITOMI TOKUZAWA</div>
+
+    <div class="profile-meta fade-in">
+      <div><span class="meta-label">生年月日：</span>1993/11/16</div>
+      <div><span class="meta-label">出身地：</span>広島県安芸郡府中町</div>
+      <div><span class="meta-label">学歴：</span>大阪芸術大学　デザイン学科卒業</div>
+    </div>
+
+    <div class="career-btn-wrap fade-in"><span class="career-btn eng">経歴</span></div>
+
+    <ul class="career-list fade-in">
+      <li><span class="career-year eng">2017</span>（株）広島東洋カープ　グッズ/イベント　企画・デザイン</li>
+      <li><span class="career-year eng">2022</span>（株）CHIMNEY TOWN　グッズ　企画・デザイン</li>
+      <li><span class="career-year eng">2023</span>（株）アンツデザイン　クリエイティブディレクター</li>
+      <li><span class="career-year eng">2024</span>美容皮膚科　YouTube　撮影・企画・編集　WEBデザイン</li>
+    </ul>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section id="contact" class="section" style="background:var(--purple); justify-content:flex-start; padding-top:64px;">
+    <h2 class="contact-heading fade-in">CONTACT</h2>
+
+    <form class="fade-in">
+      <div class="field">
+        <label>お名前</label>
+        <input type="text">
+      </div>
+      <div class="field">
+        <label>会社名</label>
+        <input type="text">
+      </div>
+      <div class="field">
+        <label>ご連絡先メールアドレス</label>
+        <input type="email">
+      </div>
+      <div class="field">
+        <label>ご希望納期</label>
+        <input type="text">
+      </div>
+      <div class="field">
+        <label>お問い合わせ内容</label>
+        <input type="text">
+      </div>
+      <div class="field">
+        <label>お問い合わせ詳細</label>
+        <textarea></textarea>
+      </div>
+      <button type="button" class="submit-btn eng">SEND</button>
+    </form>
+  </section>
+
+  <footer class="eng" style="background:var(--purple); color:var(--ink); opacity:0.5;">© 2026 HITOMI TOKUZAWA</footer>
+</div>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
